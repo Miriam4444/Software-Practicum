@@ -6,6 +6,7 @@ from pymongo.errors import DuplicateKeyError
 
 from model.Users import User
 from model.waterdata import Waterdata, WaterdataCreate
+from service.weather import lookup
 
 log = logging.getLogger(__name__)
 
@@ -37,7 +38,16 @@ async def create_waterdata(data: WaterdataCreate, creator: User | None = None) -
         log.info(f"duplicate upload {fingerprint[:12]}, returning {existing.id}")
         return existing, False
 
-    waterdata = Waterdata(**data.model_dump(exclude={"fieldMembers"}), fieldMembers=", ".join(members), fingerprint=fingerprint)
+    # Weather comes after the duplicate check, so a retry never calls the API,
+    # and after the fingerprint, so the API's answer can't make a retry look new.
+    stored = data.model_dump(exclude={"fieldMembers"})
+    if data.latitude is not None and data.longitude is not None and data.sampledAt:
+        for k, v in (await lookup(data.latitude, data.longitude, data.sampledAt) or {}).items():
+            # what the field team entered wins; the API only fills gaps
+            if stored[k] is None:
+                stored[k] = v
+
+    waterdata = Waterdata(**stored, fieldMembers=", ".join(members), fingerprint=fingerprint)
     try:
         await waterdata.insert()
     except DuplicateKeyError:
