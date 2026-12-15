@@ -46,7 +46,8 @@ The Water Station app is a SwiftUI app that runs on iPhone. It connects to a sen
 
 Pages
 
-Login
+Login 
+The first screen of the app. Volunteers enter their phone number to log in, and new users can tap Register to make an account.
 
 Register
 
