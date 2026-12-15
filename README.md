@@ -50,7 +50,7 @@ Pages
 The first screen of the app. Volunteers enter their phone number to log in, and new users can tap Register to make an account.
 
 **Register** 
-Lets new volunteers sign up with their name and phone number. It checks that a name is entered and that the phone number has at least 10 digits.
+Lets new volunteers sign up with their name and phone number. It checks that a name is entered and that the phone number has exactly 10 digits.
 
 Receiver
 
