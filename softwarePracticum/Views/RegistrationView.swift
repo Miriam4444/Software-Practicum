@@ -50,7 +50,7 @@ struct RegistrationView: View {
             errorMessage = "Please enter your name."
             return
         }
-        if phoneNumber.filter(\.isNumber).count < 10 {
+        if phoneNumber.filter(\.isNumber).count != 10 {
             errorMessage = "Please enter a valid phone number."
             return
         }
