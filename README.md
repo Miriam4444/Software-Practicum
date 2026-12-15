@@ -63,4 +63,5 @@ Shows the full details of one reading: where it was collected (waterbody and sta
 **Bluetooth Help**
 Step-by-step instructions for connecting to a station over Bluetooth, plus a link to Apple's Bluetooth support page.
 
-Account Settings
+**Account Settings**
+Shows account info (name and phone number) and the connected device. Users can pick meters or feet for units, turn notifications and auto-connect on or off, and log out.
