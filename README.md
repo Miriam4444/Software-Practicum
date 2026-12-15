@@ -57,7 +57,8 @@ Receiver
 **Data History**
 A list of collected water readings. Tapping a reading opens its details.
 
-Data Detail
+**Data Detail**
+Shows the full details of one reading: where it was collected (waterbody and station), every measurement, and the past and current weather. Its Upload Data button sends the reading to the database and shows whether the upload worked.
 
 Bluetooth Help
 
