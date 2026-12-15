@@ -43,3 +43,19 @@ Consistent, volunteer-collected data makes it easier to spot changes in water qu
 The App (Frontend)
 
 The Water Station app is a SwiftUI app that runs on iPhone. It connects to a sensor station over Bluetooth Low Energy, shows the readings as they come in, and uploads them to the backend.
+
+Pages
+
+Login
+
+Register
+
+Receiver
+
+Data History
+
+Data Detail
+
+Bluetooth Help
+
+Account Settings
