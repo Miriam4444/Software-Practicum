@@ -60,6 +60,7 @@ A list of collected water readings. Tapping a reading opens its details.
 **Data Detail**
 Shows the full details of one reading: where it was collected (waterbody and station), every measurement, and the past and current weather. Its Upload Data button sends the reading to the database and shows whether the upload worked.
 
-Bluetooth Help
+**Bluetooth Help**
+Step-by-step instructions for connecting to a station over Bluetooth, plus a link to Apple's Bluetooth support page.
 
 Account Settings
