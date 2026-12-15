@@ -54,7 +54,8 @@ Lets new volunteers sign up with their name and phone number. It checks that a n
 
 Receiver
 
-Data History
+**Data History**
+A list of collected water readings. Tapping a reading opens its details.
 
 Data Detail
 
