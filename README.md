@@ -46,10 +46,11 @@ The Water Station app is a SwiftUI app that runs on iPhone. It connects to a sen
 
 Pages
 
-Login 
+**Login** 
 The first screen of the app. Volunteers enter their phone number to log in, and new users can tap Register to make an account.
 
-Register
+**Register** 
+Lets new volunteers sign up with their name and phone number. It checks that a name is entered and that the phone number has at least 10 digits.
 
 Receiver
 
