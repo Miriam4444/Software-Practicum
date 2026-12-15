@@ -38,3 +38,8 @@ Consistent, volunteer-collected data makes it easier to spot changes in water qu
 - [uv](https://docs.astral.sh/uv/) for dependency and environment management
 - [pytest](https://docs.pytest.org/) + [pytest-asyncio](https://pytest-asyncio.readthedocs.io/) + [httpx](https://www.python-httpx.org/) for testing
 - [Ruff](https://docs.astral.sh/ruff/) for linting and formatting
+
+
+The App (Frontend)
+
+The Water Station app is a SwiftUI app that runs on iPhone. It connects to a sensor station over Bluetooth Low Energy, shows the readings as they come in, and uploads them to the backend.
