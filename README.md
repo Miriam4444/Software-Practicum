@@ -40,11 +40,11 @@ Consistent, volunteer-collected data makes it easier to spot changes in water qu
 - [Ruff](https://docs.astral.sh/ruff/) for linting and formatting
 
 
-The App (Frontend)
+# The App (Frontend)
 
 The Water Station app is a SwiftUI app that runs on iPhone. It connects to a sensor station over Bluetooth Low Energy, shows the readings as they come in, and uploads them to the backend.
 
-Pages
+## Pages
 
 **Login** 
 The first screen of the app. Volunteers enter their phone number to log in, and new users can tap Register to make an account.
