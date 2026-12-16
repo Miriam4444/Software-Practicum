@@ -1,5 +1,5 @@
 # Software-Practicum
-link to wireframe: 
+**link to wireframe:** 
 https://www.figma.com/proto/SRzM5WJhqZSJej8ByngOvN/Figma-agent-Playground--Community-?node-id=1035348-2126&t=0CI61k8pSUzHKWyt-1&scaling=min-zoom&content-scaling=fixed&page-id=7%3A2&starting-point-node-id=1035346%3A1942&show-proto-sidebar=1
 
 # Water Station
