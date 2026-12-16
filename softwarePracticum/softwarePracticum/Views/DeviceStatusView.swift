@@ -58,7 +58,7 @@ import SwiftUI
     }
 }*/
 struct ReceiverView: View {
-    @StateObject private var ble = BLEReceiver()
+    @EnvironmentObject private var ble: BLEReceiver
 
     var body: some View {
         NavigationStack {
@@ -109,4 +109,5 @@ private struct DeviceReadingRow: View {
     NavigationStack {
         ReceiverView()
     }
+    .environmentObject(BLEReceiver())
 }

@@ -40,4 +40,5 @@ struct MainTabView: View {
 
 #Preview {
     MainTabView(isLoggedIn: .constant(true))
+        .environmentObject(BLEReceiver())
 }

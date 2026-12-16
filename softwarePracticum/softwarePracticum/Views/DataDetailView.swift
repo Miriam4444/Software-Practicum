@@ -14,7 +14,7 @@ struct DataDetailView: View {
     var body: some View {
         List {
             Section("Collected") {
-                LabeledContent("Time", value: "")
+                LabeledContent("Time", value: reading.sampledAt?.formatted(date: .abbreviated, time: .shortened) ?? "—")
                 LabeledContent("Location", value: "\(reading.source.rawValue), \(reading.station)")
             }
 
@@ -26,8 +26,8 @@ struct DataDetailView: View {
                 LabeledContent("SaturationDO", value: reading.saturationDO, format: .number)
                 LabeledContent("pH", value: reading.ph, format: .number)
                 LabeledContent("Turbidity", value: reading.turbidity, format: .number)
-                LabeledContent("Past Weather", value: reading.pastWeather.rawValue)
-                LabeledContent("Current Weather", value: reading.currWeather.rawValue)
+                LabeledContent("Past Weather", value: reading.pastWeather?.rawValue ?? "Filled in by server")
+                LabeledContent("Current Weather", value: reading.currWeather?.rawValue ?? "Filled in by server")
             }
 
             Section {

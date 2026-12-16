@@ -11,10 +11,13 @@ import SwiftUI
 /// then the main tab interface. 
 struct ContentView: View {
     @State private var isLoggedIn = false
+    /// One Bluetooth receiver for the whole app, so every tab sees the same readings.
+    @StateObject private var ble = BLEReceiver()
 
     var body: some View {
         if isLoggedIn {
             MainTabView(isLoggedIn: $isLoggedIn)
+                .environmentObject(ble)
         } else {
             NavigationStack {
                 LoginView(isLoggedIn: $isLoggedIn)
