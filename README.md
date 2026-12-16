@@ -1,67 +1,99 @@
-# Software-Practicum
-**link to wireframe:** 
-https://www.figma.com/proto/SRzM5WJhqZSJej8ByngOvN/Figma-agent-Playground--Community-?node-id=1035348-2126&t=0CI61k8pSUzHKWyt-1&scaling=min-zoom&content-scaling=fixed&page-id=7%3A2&starting-point-node-id=1035346%3A1942&show-proto-sidebar=1
-
 # Water Station
 
-Water Station is an IoT-based water quality monitoring system built for community volunteers. Sensor stations sit beside a body of water, and volunteers walk up to them to take measurements. Those readings help track the health of local waterways over time.
+Water Station is an IoT water-quality monitoring system for community volunteers. Sensor stations sit beside local lakes and ponds. A volunteer walks up to a station, the Water Station iPhone app collects the station's readings over Bluetooth, and the app uploads them to a shared database. That data helps track the health of local waterways over time.
+
+Built for the SE 485 Software Practicum at Monmouth University.
+
+**App wireframe (Figma):** [view the prototype](https://www.figma.com/proto/SRzM5WJhqZSJej8ByngOvN/Figma-agent-Playground--Community-?node-id=1035348-2126&t=0CI61k8pSUzHKWyt-1&scaling=min-zoom&content-scaling=fixed&page-id=7%3A2&starting-point-node-id=1035346%3A1942&show-proto-sidebar=1)
 
 ## What it measures
 
-- **Water clarity (opacity/turbidity)**
-- **Dissolved oxygen**
-- **pH**
-- **Elements and compounds in the water**, along with their concentration levels
+- Water temperature
+- pH
+- Dissolved oxygen (mg/L and % saturation)
+- Conductivity (µS/cm)
+- Water clarity (Secchi depth / turbidity)
+- Optional nutrient tests (nitrate, ammonium, phosphate) and PhycoCyanin (FluoroSense)
+- When and where the sample was taken (time, GPS, station device ID)
+- Weather at sampling time and over the previous 24 hours, plus air temperature and rainfall. The backend can fill these in automatically from the sample's time and location.
+- Free-text field notes
 
 ## How it works
 
-1. **Measure:** A volunteer visits a station and takes readings with its IoT sensors.
-2. **Connect:** The Water Station app pairs with the station over Bluetooth and pulls the readings automatically, with no manual data entry.
-3. **Sync:** The app uploads the data to our database.
-4. **Route:** The data is forwarded to the appropriate channels for tracking, analysis, and reporting.
+```
+ ┌───────────────┐   Bluetooth LE    ┌──────────────┐   HTTPS / JSON   ┌──────────────┐      ┌──────────┐
+ │ Sensor station│ ────────────────▶ │  iPhone app  │ ───────────────▶ │ FastAPI API  │ ───▶ │ MongoDB  │
+ │  (IoT device) │  chunked JSON     │  (SwiftUI)   │  POST /waterdata │  (Python)    │      │          │
+ └───────────────┘  + "EOM" marker   └──────────────┘                  └──────────────┘      └──────────┘
+```
 
-## Why it matters
+1. **Measure:** A volunteer visits a station and takes readings with its sensors.
+2. **Connect:** The app pairs with the station over Bluetooth Low Energy and receives the readings, with no manual data entry.
+3. **Sync:** The app uploads each reading to the backend API, which validates it, fills in any missing weather from the [Open-Meteo](https://open-meteo.com/) weather API, and stores it in MongoDB.
+4. **Route:** The stored data can then be used for tracking, analysis and reporting.
 
-Consistent, volunteer-collected data makes it easier to spot changes in water quality early, track trends over time, and share reliable data with the people who need it.
+## Repository layout
 
-## Tech Stack (Backend)
+```
+.
+├── Backend/              FastAPI + MongoDB API (Python, uv)        → Backend/README.md
+│   └── docs/SCHEMA.md    Database schema (source of truth: Backend/model/)
+├── softwarePracticum/    iOS app (SwiftUI, Xcode project)          → softwarePracticum/README.md
+├── tools/
+│   └── ReceiverApp/      Standalone BLE receiver used for testing  → tools/ReceiverApp/README.md
+├── docs/                 Course requirements, plans, design mockups, team notes
+├── CONTRIBUTING.md       Branching, pull requests, and checks
+└── README.md             You are here
+```
 
-**Core**
+## Quick start
 
-- [FastAPI](https://fastapi.tiangolo.com/) (Python) with [uvicorn](https://www.uvicorn.org/)
-- [MongoDB](https://www.mongodb.com/) via [Motor](https://motor.readthedocs.io/) + [Beanie](https://beanie-odm.dev/) (async ODM) + [Pydantic](https://docs.pydantic.dev/) for validation
-- [PyJWT](https://pyjwt.readthedocs.io/) for auth tokens, [bcrypt](https://pypi.org/project/bcrypt/) for password hashing
-- [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/) / python-dotenv for config
+You need **both** parts running to test the full flow.
 
-**Tooling**
+**1. Backend** (needs Python 3.14+, [uv](https://docs.astral.sh/uv/), and a running MongoDB)
 
-- [uv](https://docs.astral.sh/uv/) for dependency and environment management
-- [pytest](https://docs.pytest.org/) + [pytest-asyncio](https://pytest-asyncio.readthedocs.io/) + [httpx](https://www.python-httpx.org/) for testing
-- [Ruff](https://docs.astral.sh/ruff/) for linting and formatting
+```bash
+cd Backend
+cp .env.example .env        # then fill in MONGO_URI and JWT_SECRET
+uv sync
+uv run uvicorn main:app --reload
+```
 
+The API runs at http://127.0.0.1:8000, with interactive docs at http://127.0.0.1:8000/docs. Full details are in [Backend/README.md](Backend/README.md).
 
-# The App (Frontend)
+**2. iOS app** (needs Xcode 26+)
 
-The Water Station app is a SwiftUI app that runs on iPhone. It connects to a sensor station over Bluetooth Low Energy, shows the readings as they come in, and uploads them to the backend.
+Open `softwarePracticum/softwarePracticum.xcodeproj` in Xcode, choose an iPhone simulator, and press Run. To test Bluetooth you need a real device. Full details are in [softwarePracticum/README.md](softwarePracticum/README.md).
 
-## Pages
+## Project status
 
-**Login** 
-The first screen of the app. Volunteers enter their phone number to log in, and new users can tap Register to make an account.
+| Area | Status |
+|---|---|
+| Backend: store and list readings | ✅ Working, with tests |
+| Backend: user accounts (register, login, JWT) | ✅ Working, with tests |
+| Backend: sample time, GPS, device ID, automatic weather | ✅ Working, with tests |
+| iOS app: send sample time, GPS and device ID | 🚧 Backend is ready; the app doesn't send these yet |
+| iOS app: screens and navigation | ✅ Working |
+| iOS app: receive readings over Bluetooth | ✅ Working with the test sender |
+| iOS app: upload a reading to the backend | ✅ Working (sample reading) |
+| iOS app: upload readings received over Bluetooth | 🚧 Not wired up yet |
+| iOS app: login and registration with the backend | 🚧 UI only. The app asks for a phone number but the backend uses email and password, so this still has to be decided |
+| Protecting `/waterdata` with login | 🚧 Waiting on app login |
 
-**Register** 
-Lets new volunteers sign up with their name and phone number. It checks that a name is entered and that the phone number has exactly 10 digits.
+## Team
 
-**Receiver**
+| Member | Main areas |
+|---|---|
+| [@Miriam4444](https://github.com/Miriam4444) | iOS app setup, networking (`APIClient`, `WaterTestingService`) |
+| Lucas Vandenakker | iOS screens, Bluetooth receiver integration |
+| [@GarrettBoag](https://github.com/GarrettBoag) | Bluetooth sender/receiver test apps, emulator |
+| [@kgem2027](https://github.com/kgem2027) | Backend API, tests, Swift ↔ backend connection |
+| Marwan Elgoghel | Backend schema, seed data, read endpoints, sample time/location and weather lookup |
 
-**Data History**
-A list of collected water readings. Tapping a reading opens its details.
+## Documentation
 
-**Data Detail**
-Shows the full details of one reading: where it was collected (waterbody and station), every measurement, and the past and current weather. Its Upload Data button sends the reading to the database and shows whether the upload worked.
-
-**Bluetooth Help**
-Step-by-step instructions for connecting to a station over Bluetooth, plus a link to Apple's Bluetooth support page.
-
-**Account Settings**
-Shows account info (name and phone number) and the connected device. Users can pick meters or feet for units, turn notifications and auto-connect on or off, and log out.
+- [Backend/README.md](Backend/README.md): set up, run and test the API, with a list of endpoints
+- [Backend/docs/SCHEMA.md](Backend/docs/SCHEMA.md): database collections and fields
+- [softwarePracticum/README.md](softwarePracticum/README.md): app screens, Bluetooth protocol, connecting to the backend
+- [CONTRIBUTING.md](CONTRIBUTING.md): how we work in this repo
+- [docs/](docs/): course requirements and planning documents
