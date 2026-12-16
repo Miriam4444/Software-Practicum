@@ -43,9 +43,19 @@ class WaterdataBase(BaseModel):
     phosphate: OptionalReading = "N/A"
     turbidity: NonNegative
     pcFluoroSense: OptionalReading = "N/A"
-    pastWeather : WeatherConditions
-    currWeather: WeatherConditions
+    # Optional so the server can fill weather in from the phone's GPS and time
+    # (service/weather.py). Older app builds still send them.
+    pastWeather: Optional[WeatherConditions] = None
+    currWeather: Optional[WeatherConditions] = None
     notes: Optional[str] = Field(default=None, max_length=2000)
+    # when and where the sample was taken, from the phone; `created` is upload time
+    sampledAt: Optional[datetime] = None
+    latitude: Optional[float] = Field(default=None, ge=-90, le=90)
+    longitude: Optional[float] = Field(default=None, ge=-180, le=180)
+    # the station's id as it arrives over Bluetooth (1, 2, ...)
+    deviceId: Optional[str] = Field(default=None, max_length=100)
+    airTempF: Optional[float] = None
+    rain24hIn: Optional[NonNegative] = None
 
 class WaterdataCreate(WaterdataBase):
     fieldMembers: str = Field(default="", max_length=200)

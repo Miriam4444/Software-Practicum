@@ -30,6 +30,12 @@ erDiagram
         float_or_NA pcFluoroSense
         enum pastWeather
         enum currWeather
+        datetime sampledAt
+        float latitude
+        float longitude
+        string deviceId
+        float airTempF
+        float rain24hIn
         string notes
         string fieldMembers
         datetime created
@@ -73,9 +79,14 @@ Model: `model/waterdata.py`. One document per sensor reading.
 | `phosphate` | float or `"N/A"` | >= 0, default `"N/A"` |
 | `turbidity` | float | >= 0 |
 | `pcFluoroSense` | float or `"N/A"` | >= 0, default `"N/A"` |
-| `pastWeather` | enum `WeatherConditions` | |
-| `currWeather` | enum `WeatherConditions` | |
+| `pastWeather` | enum `WeatherConditions` | optional; worst weather in the 24 h before the sample. Filled from the weather API if not sent |
+| `currWeather` | enum `WeatherConditions` | optional; weather at sampling time. Filled from the weather API if not sent |
 | `notes` | string | optional, max 2000 chars |
+| `sampledAt` | datetime | optional; when the sample was taken (phone clock or device `sentAt`) |
+| `latitude`, `longitude` | float | optional; phone GPS at sampling time, -90..90 and -180..180 |
+| `deviceId` | string | optional, max 100 chars; the station's id as it arrives over Bluetooth |
+| `airTempF` | float | optional; air temperature (F). Filled from the weather API if not sent |
+| `rain24hIn` | float | optional, >= 0; rain in the 24 h before the sample (inches), from the weather API |
 | `fieldMembers` | string | comma-separated names, 1-300 chars |
 | `created` | datetime (UTC) | when the server stored it, not when the sample was taken |
 | `fingerprint` | string | sha256 of the submitted reading, **unique index** (see below) |
@@ -86,6 +97,24 @@ Sunset Lake, Sylvan Lake, Wesley Lake, Wreck Pond.
 
 `WeatherConditions`: Storm (heavy rain), Rain (steady rain),
 Showers (intermittent rain), Overcast, CLEAR/SUNNY.
+
+## Weather lookup
+
+When a reading has `sampledAt`, `latitude` and `longitude`, the server looks
+up the weather there for the 24 hours up to the sample (`service/weather.py`,
+Open-Meteo, free, no key) and fills `currWeather`, `pastWeather`, `airTempF`
+and `rain24hIn`. Rules:
+
+- What the field team sent always wins; the lookup only fills empty fields.
+- It runs after the duplicate check, so a retried upload never calls the API.
+- If the API is down or the date is out of its range (about the last 3
+  months), the reading is stored without weather instead of failing.
+- WMO weather codes map to the form's five boxes; snow and fog have no box and
+  count as Overcast. `pastWeather` is the worst box of the 24 hours.
+
+Rain over the days before a sample is what the client's own data adds by hand
+(the export's 1, 2, 3, 7 and 14 day rainfall columns); `rain24hIn` is the
+first of those, stored automatically.
 
 ## Indexes
 
@@ -141,8 +170,8 @@ changes the API the iOS app sends to, so they need the team's agreement.
 
 | Form field | Our model | Gap |
 |---|---|---|
-| Date + Time (required) | none, `created` is upload time | the detail view must show when the sample was taken; data uploaded hours later gets the wrong date |
-| Current Air Temp F (required) | missing | not stored at all |
+| Date + Time (required) | `sampledAt` (optional) | **added**; the app needs to send it |
+| Current Air Temp F (required) | `airTempF` | **added**; filled from the weather API when not sent |
 | Weather in Past 24 Hours (checkboxes, several allowed) | one `WeatherConditions` value | can't store "Overcast + Showers" |
 | "Clear/Sunny" | `"CLEAR/SUNNY"` | spelling differs, so real data won't import as is |
 | Turbidity = Secchi depth in feet | `turbidity`, no unit | rename or document the unit |
@@ -156,8 +185,7 @@ on Users (Account settings).
 
 ## Known gaps
 
-- No sample date/time or location: `created` is upload time.
-- No device id for the station that took the reading.
+- `sampledAt`, location and `deviceId` exist but the app doesn't send them yet.
 - Skipped tests are the string `"N/A"` instead of `null`, which makes averages
   and charts harder.
 - No reference from a reading to the user who uploaded it.
