@@ -35,7 +35,9 @@ struct APIClient {
         var request = URLRequest(url: baseURL.appendingPathComponent(path))
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONEncoder().encode(body)
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601   // the backend expects ISO 8601 dates
+        request.httpBody = try encoder.encode(body)
         return try await send(request)
     }
 

@@ -68,11 +68,14 @@ nonisolated struct WaterdataCreate: Encodable {
     var phosphate: Reading = .notAvailable
     var turbidity: Double
     var pcFluoroSense: Reading = .notAvailable
-    var pastWeather: WeatherConditions
-    var currWeather: WeatherConditions
+    // Optional: the backend fills in weather from sampledAt + location when these are nil.
+    var pastWeather: WeatherConditions? = nil
+    var currWeather: WeatherConditions? = nil
     var notes: String? = nil
     // Comma-separated names. Must not be empty until login is added.
     var fieldMembers: String
+    // When the sample was taken (from the station's sentAt). `created` on the backend is upload time.
+    var sampledAt: Date? = nil
 }
 
 /// What POST /waterdata returns. Extra fields in the response are ignored.
@@ -110,4 +113,34 @@ extension WaterdataCreate {
         currWeather: .overcast,
         fieldMembers: "Test User"
     )
+}
+
+
+extension Waterbody {
+    /// Accepts the backend name ("Deal Lake") or the Swift case name ("dealLake") that the BLE sender uses.
+    init?(bleName: String) {
+        if let w = Waterbody(rawValue: bleName) { self = w; return }
+        guard let w = Waterbody.allCases.first(where: { "\($0)" == bleName }) else { return nil }
+        self = w
+    }
+}
+
+extension WaterdataCreate {
+    /// A reading received over Bluetooth, ready to upload. nil if the waterbody isn't one the backend knows.
+    init?(message m: Message) {
+        guard let source = Waterbody(bleName: m.source) else { return nil }
+        self.init(
+            source: source,
+            station: m.station,
+            conductivity: m.conductivity,
+            waterTemperature: m.waterTemperature,
+            dissolvedOxygen: m.dissolvedOxygen,
+            saturationDO: m.saturationDO,
+            ph: m.ph,
+            turbidity: m.turbidity,
+            notes: m.notes,
+            fieldMembers: m.fieldMembers,
+            sampledAt: m.sentAt
+        )
+    }
 }

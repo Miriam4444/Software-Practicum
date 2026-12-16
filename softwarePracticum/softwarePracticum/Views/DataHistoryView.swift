@@ -6,12 +6,40 @@
 import SwiftUI
 
 struct DataHistoryView: View {
+    @EnvironmentObject private var ble: BLEReceiver
+
     var body: some View {
-        // TODO: Replace with real data requests from the device. Each row should
-        // show an uploaded/not-uploaded icon ("checkmark.icloud.fill" / "icloud.slash").
+        // TODO: Also load stored readings from GET /waterdata and show an uploaded/not-uploaded
+        // icon on each row ("checkmark.icloud.fill" / "icloud.slash").
         List {
-            NavigationLink("Sample Reading (test upload)") {
-                DataDetailView(reading: .sample)
+            Section("From the station") {
+                if ble.messages.isEmpty {
+                    Text("No readings received yet. Connect on the Devices tab.")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(Array(ble.messages.enumerated()), id: \.offset) { _, m in
+                    if let reading = WaterdataCreate(message: m) {
+                        NavigationLink {
+                            DataDetailView(reading: reading)
+                        } label: {
+                            VStack(alignment: .leading) {
+                                Text(m.title).font(.headline)
+                                Text("\(m.station) · \(m.sentAt.formatted(date: .abbreviated, time: .shortened))")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    } else {
+                        Text("\(m.title): unknown waterbody \"\(m.source)\"")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+
+            Section("Test") {
+                NavigationLink("Sample Reading (test upload)") {
+                    DataDetailView(reading: .sample)
+                }
             }
         }
         .navigationTitle("Data History")
@@ -22,4 +50,5 @@ struct DataHistoryView: View {
     NavigationStack {
         DataHistoryView()
     }
+    .environmentObject(BLEReceiver())
 }
